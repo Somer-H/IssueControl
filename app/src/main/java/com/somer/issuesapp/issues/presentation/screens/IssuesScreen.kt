@@ -37,6 +37,8 @@ fun IssuesScreen(factory: IssuesViewModelFactory) {
     val description by viewModel.description.collectAsStateWithLifecycle()
     val selectedStatus by viewModel.selectedStatus.collectAsStateWithLifecycle()
     val isDropdownExpanded by viewModel.isDropdownExpanded.collectAsStateWithLifecycle()
+    val estimatedHours by viewModel.estimatedHours.collectAsStateWithLifecycle()
+    val estimatedMinutes by viewModel.estimatedMinutes.collectAsStateWithLifecycle()
 
     Scaffold(
         floatingActionButton = {
@@ -100,13 +102,17 @@ fun IssuesScreen(factory: IssuesViewModelFactory) {
                     description = description,
                     selectedStatus = selectedStatus,
                     isDropdownExpanded = isDropdownExpanded,
+                    estimatedHours = estimatedHours,
+                    estimatedMinutes = estimatedMinutes,
                     onTitleChange = viewModel::onTitleChange,
                     onDescriptionChange = viewModel::onDescriptionChange,
                     onSelectedStatusChange = viewModel::onSelectedStatusChange,
                     onDropdownExpandedChange = viewModel::onDropdownExpandedChange,
+                    onEstimatedHoursChange = viewModel::onEstimatedHoursChange,
+                    onEstimatedMinutesChange = viewModel::onEstimatedMinutesChange,
                     onDismiss = { viewModel.onDismissModal() },
-                    onSave = { name, description, status, timeToDo ->
-                        viewModel.createOrUpdateIssue(name, description, status, timeToDo)
+                    onSave = { name, description, status, hours, minutes ->
+                        viewModel.createOrUpdateIssue(name, description, status, hours, minutes)
                     }
                 )
             }

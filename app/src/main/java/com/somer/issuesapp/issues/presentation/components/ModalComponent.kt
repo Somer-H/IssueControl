@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -41,12 +44,16 @@ fun ModalComponent(
     description: String,
     selectedStatus: String,
     isDropdownExpanded: Boolean,
+    estimatedHours: String,
+    estimatedMinutes: String,
     onTitleChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onSelectedStatusChange: (String) -> Unit,
     onDropdownExpandedChange: (Boolean) -> Unit,
+    onEstimatedHoursChange: (String) -> Unit,
+    onEstimatedMinutesChange: (String) -> Unit,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, Int) -> Unit
+    onSave: (String, String, String, Int, Int) -> Unit
 ) {
     val statuses = listOf("Por Hacer", "En Proceso", "Pospuesta")
 
@@ -107,9 +114,33 @@ fun ModalComponent(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("Tiempo estimado", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.DarkGray)
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextField(
+                        value = estimatedHours,
+                        onValueChange = onEstimatedHoursChange,
+                        placeholder = { Text("0") },
+                        colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Text("h", modifier = Modifier.padding(horizontal = 8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextField(
+                        value = estimatedMinutes,
+                        onValueChange = onEstimatedMinutesChange,
+                        placeholder = { Text("0") },
+                        colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Text("m", modifier = Modifier.padding(horizontal = 8.dp))
+                }
+
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Action Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
@@ -118,7 +149,7 @@ fun ModalComponent(
                         Text("Cancelar")
                     }
                     Spacer(modifier = Modifier.padding(horizontal = 8.dp))
-                    Button(onClick = { onSave(title, description, selectedStatus, issue?.timeToDo?.inWholeHours?.toInt() ?: 1) }) {
+                    Button(onClick = { onSave(title, description, selectedStatus, estimatedHours.toIntOrNull() ?: 0, estimatedMinutes.toIntOrNull() ?: 0) }) {
                         Text(if (issue == null) "Crear" else "Guardar")
                     }
                 }

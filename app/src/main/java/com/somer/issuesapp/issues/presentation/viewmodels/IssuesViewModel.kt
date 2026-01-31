@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class IssuesViewModel(
@@ -42,6 +43,12 @@ class IssuesViewModel(
     private val _isDropdownExpanded = MutableStateFlow(false)
     val isDropdownExpanded = _isDropdownExpanded.asStateFlow()
 
+    private val _estimatedHours = MutableStateFlow("0")
+    val estimatedHours = _estimatedHours.asStateFlow()
+
+    private val _estimatedMinutes = MutableStateFlow("0")
+    val estimatedMinutes = _estimatedMinutes.asStateFlow()
+
     private val timerJobs = mutableMapOf<Long, Job>()
     private val statusOrder = listOf("En Proceso", "Pospuesta", "Por Hacer")
 
@@ -64,6 +71,14 @@ class IssuesViewModel(
 
     fun onDropdownExpandedChange(isExpanded: Boolean) {
         _isDropdownExpanded.value = isExpanded
+    }
+
+    fun onEstimatedHoursChange(hours: String) {
+        _estimatedHours.value = hours
+    }
+
+    fun onEstimatedMinutesChange(minutes: String) {
+        _estimatedMinutes.value = minutes
     }
 
     fun loadIssues() {
@@ -96,6 +111,8 @@ class IssuesViewModel(
         _title.value = issue?.name ?: ""
         _description.value = issue?.description ?: ""
         _selectedStatus.value = issue?.status ?: "Por Hacer"
+        _estimatedHours.value = issue?.timeToDo?.inWholeHours?.toString() ?: "0"
+        _estimatedMinutes.value = (issue?.timeToDo?.inWholeMinutes?.rem(60))?.toString() ?: "0"
         _uiState.update { it.copy(isShowModal = true, selectedIssue = issue) }
     }
 
@@ -103,9 +120,9 @@ class IssuesViewModel(
         _uiState.update { it.copy(isShowModal = false, selectedIssue = null) }
     }
 
-    fun createOrUpdateIssue(name: String, description: String, status: String, timeToDoInHours: Int) {
+    fun createOrUpdateIssue(name: String, description: String, status: String, hours: Int, minutes: Int) {
         viewModelScope.launch {
-            val timeToDo = timeToDoInHours.hours
+            val timeToDo = hours.hours + minutes.minutes
             val selectedIssue = _uiState.value.selectedIssue
 
             val result = if (selectedIssue == null) {
