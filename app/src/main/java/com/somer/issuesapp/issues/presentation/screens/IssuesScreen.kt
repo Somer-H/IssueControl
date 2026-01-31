@@ -1,0 +1,115 @@
+package com.somer.issuesapp.issues.presentation.screens
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.somer.issuesapp.issues.presentation.components.IssueCard
+import com.somer.issuesapp.issues.presentation.components.ModalComponent
+import com.somer.issuesapp.issues.presentation.viewmodels.IssuesViewModel
+import com.somer.issuesapp.issues.presentation.viewmodels.IssuesViewModelFactory
+
+@Composable
+fun IssuesScreen(factory: IssuesViewModelFactory) {
+    val viewModel: IssuesViewModel = viewModel(factory = factory)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val title by viewModel.title.collectAsStateWithLifecycle()
+    val description by viewModel.description.collectAsStateWithLifecycle()
+    val selectedStatus by viewModel.selectedStatus.collectAsStateWithLifecycle()
+    val isDropdownExpanded by viewModel.isDropdownExpanded.collectAsStateWithLifecycle()
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = { viewModel.onShowModal() }) {
+                Icon(Icons.Default.Add, contentDescription = "Create Issue")
+            }
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+        ) {
+            if (state.isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            } else if (state.error != null) {
+                Text(text = "Error: ${state.error}", modifier = Modifier.align(Alignment.Center))
+            } else {
+                LazyColumn {
+                    item {
+                        Text(
+                            text = "Mis Tareas",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${state.issues.size} tareas totales",
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    state.groupedIssues.forEach { (status, issues) ->
+                        item {
+                            Text(
+                                text = "$status (${issues.size})",
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                        items(issues) { issue ->
+                            IssueCard(
+                                issue = issue,
+                                onDelete = viewModel::deleteIssue,
+                                onEdit = { viewModel.onShowModal(it) },
+                                onPlay = viewModel::onPlay,
+                                onPause = viewModel::onPause,
+                                isTimerActive = state.activeTimers.contains(issue.id)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.isShowModal) {
+                ModalComponent(
+                    issue = state.selectedIssue,
+                    title = title,
+                    description = description,
+                    selectedStatus = selectedStatus,
+                    isDropdownExpanded = isDropdownExpanded,
+                    onTitleChange = viewModel::onTitleChange,
+                    onDescriptionChange = viewModel::onDescriptionChange,
+                    onSelectedStatusChange = viewModel::onSelectedStatusChange,
+                    onDropdownExpandedChange = viewModel::onDropdownExpandedChange,
+                    onDismiss = { viewModel.onDismissModal() },
+                    onSave = { name, description, status, timeToDo ->
+                        viewModel.createOrUpdateIssue(name, description, status, timeToDo)
+                    }
+                )
+            }
+        }
+    }
+}
